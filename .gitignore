@@ -1,0 +1,11 @@
+# Virtual environment
+env/
+
+# Database and sensitive data
+passwords.db
+
+# Python cache
+**/__pycache__/
+
+# User submissions
+user_submissions/
