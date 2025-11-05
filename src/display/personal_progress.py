@@ -1,8 +1,10 @@
 import pandas as pd
 from bokeh.models import HoverTool
 from bokeh.palettes import all_palettes
-from bokeh.plotting import figure, Figure
+from bokeh.plotting import figure
+from bokeh.models import Plot
 import streamlit as st
+from streamlit_bokeh import streamlit_bokeh
 
 from src.evaluation.evaluator import Evaluator
 from src.submissions.submissions_manager import SingleParticipantSubmissions
@@ -19,13 +21,12 @@ class PersonalProgress:
     def show_progress(self, progress_plot_placeholder = None):
         bokeh_plot = self._get_bokeh_progress_plot()
         if progress_plot_placeholder is not None:
-            progress_plot_placeholder.bokeh_chart(bokeh_plot, use_container_width=True)
+            with progress_plot_placeholder.container():
+                streamlit_bokeh(bokeh_plot)
         else:
-            st.bokeh_chart(bokeh_plot, use_container_width=True)
+            streamlit_bokeh(bokeh_plot)
 
-    @st.cache(hash_funcs={SingleParticipantSubmissions: lambda x: x.submissions_hash()},
-              allow_output_mutation=True, show_spinner=False)
-    def _get_bokeh_progress_plot(self) -> Figure:
+    def _get_bokeh_progress_plot(self) -> Plot:
         self.participant_submissions.update_results(evaluator=self.evaluator)
 
         progress_df = pd.DataFrame([[self.participant_submissions.get_submission_name_from_path(submission_filepath),
@@ -42,7 +43,7 @@ class PersonalProgress:
                                                self.submission_name_column)
 
     def _create_bokeh_plot_from_df(self, progress_df: pd.DataFrame,
-                                   submission_time_col: str, submission_name_col: str) -> Figure:
+                                   submission_time_col: str, submission_name_col: str) -> Plot:
         p = figure(x_axis_type='datetime')
         for column, color in zip(self.metric_names, get_colormap(len(self.metric_names))):
             glyph_line = p.line(
