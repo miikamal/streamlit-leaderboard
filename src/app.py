@@ -20,34 +20,34 @@ def get_login() -> Login:
     return Login(password_manager, MAX_NUM_USERS)
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def get_submission_manager():
     return SubmissionManager(SUBMISSIONS_DIR)
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def get_submission_sidebar(username: str) -> SubmissionSidebar:
     return SubmissionSidebar(username, get_submission_manager(),
                              submission_validator=get_evaluator().validate_submission,
                              submission_file_extension=ALLOWED_SUBMISSION_FILE_EXTENSION)
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def get_evaluator() -> Evaluator:
     return EVALUATOR_CLASS(**EVALUATOR_KWARGS)
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def get_leaderboard() -> Leaderboard:
     return Leaderboard(get_submission_manager(), get_evaluator())
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache_resource
 def get_personal_progress(username: str) -> PersonalProgress:
     return PersonalProgress(get_submission_manager().get_participant(username), get_evaluator())
 
 
-@st.cache
+@st.cache_data
 def get_users_without_admin():
     return [user for user in get_submission_manager().participants.keys() if user != ADMIN_USERNAME]
 
