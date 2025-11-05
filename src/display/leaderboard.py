@@ -14,15 +14,15 @@ class Leaderboard:
         self.submissions_manager = submissions_manager
         self.evaluator = evaluator
 
-    @st.cache(hash_funcs={SingleParticipantSubmissions: lambda x: x.submissions_hash()}, show_spinner=False)
-    def _get_sorted_leaderboard(self, participants_dict: Dict[str, SingleParticipantSubmissions],
-                                username: str) -> pd.DataFrame:
-        for participant in participants_dict.values():
-            participant.update_results(self.evaluator)
-        metric_names = [metric.name() for metric in self.evaluator.metrics()]
+    @st.cache_data(show_spinner=False)
+    def _get_sorted_leaderboard(_self, _participants_dict: Dict[str, SingleParticipantSubmissions],
+                                username: str, submissions_hash: int) -> pd.DataFrame:
+        for participant in _participants_dict.values():
+            participant.update_results(_self.evaluator)
+        metric_names = [metric.name() for metric in _self.evaluator.metrics()]
         leaderboard = pd.DataFrame([[pname, SingleParticipantSubmissions.get_datetime_from_path(best_result[0]),
-                                     *best_result[1]] for pname, best_result in
-                                    [(pname, p.get_best_result()) for pname, p in participants_dict.items()]
+                                     *[metric.value for metric in best_result[1]]] for pname, best_result in
+                                    [(pname, p.get_best_result()) for pname, p in _participants_dict.items()]
                                     if best_result is not None],
                                    columns=['Competitor', 'Submission Time', *metric_names])
         leaderboard = leaderboard.sort_values(by=metric_names + ['Submission Time'],
@@ -33,7 +33,9 @@ class Leaderboard:
         return leaderboard
 
     def display_leaderboard(self, username: str, leaderboard_placeholder = None):
-        leaderboard = self._get_sorted_leaderboard(self.submissions_manager.participants, username)
+        # Calculate hash of all submissions to invalidate cache when submissions change
+        submissions_hash = sum(p.submissions_hash() for p in self.submissions_manager.participants.values())
+        leaderboard = self._get_sorted_leaderboard(self.submissions_manager.participants, username, submissions_hash)
         if leaderboard_placeholder is not None:
             leaderboard_placeholder.table(leaderboard)
         else:
