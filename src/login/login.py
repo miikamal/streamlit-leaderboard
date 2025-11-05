@@ -2,7 +2,6 @@ from typing import Optional
 
 import streamlit as st
 
-from src.common.session_state import get_session_state
 from src.login.username_password_manager import UsernamePasswordManagerArgon2
 from src.common.utils import remove_illegal_filename_characters, is_legal_filename
 

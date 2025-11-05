@@ -3,7 +3,6 @@ import sys, pathlib
 import streamlit as st
 
 sys.path.append(str(pathlib.Path(__file__).parent.parent.absolute()))
-from src.common.session_state import get_session_state
 from src.login.login import Login
 from src.login.username_password_manager import UsernamePasswordManagerArgon2
 from src.submissions.submissions_manager import SubmissionManager
@@ -60,7 +59,11 @@ def admin_display_personal_progress():
         get_personal_progress(selected_user).show_progress(progress_placeholder)
 
 
-login = get_session_state(login=get_login()).login
+# Initialize login in session state
+if 'login' not in st.session_state:
+    st.session_state.login = get_login()
+
+login = st.session_state.login
 login.init()
 leaderboard_placeholder = st.empty()
 progress_placeholder = st.empty()
